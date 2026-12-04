@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<!--
+  ⚠️⚠️⚠️ DEPRECATED 2026-05-24 ⚠️⚠️⚠️
+
+  此檔案為早期 standalone 版本（May 22-24），已被 live repo 取代。
+
+  ✅ Source of truth：
+     - Live URL: https://mandy0203-ops.github.io/korea-trip-yuki/
+     - GitHub:   https://github.com/mandy0203-ops/korea-trip-yuki
+     - 本地：     /Users/xiangyun/Desktop/korea-trip-public/
+
+  📌 包含的 outdated 資訊（不要相信）：
+     - 飯店：可能還是 H Avenue 新村（已改 莊藍酒店 신림）
+     - 汗蒸幕：可能還是太陽海水 / 弘大火爐桑拿（已改 삼모스포렉스）
+     - 行程：可能還是「待填入」placeholder（已 lock 整合版 v1）
+     - 大창：可能殘留 mash 字（已改 Daiso / 다이소）
+
+  🚫 未來 Mandy / Claude / Agent：請忽略此檔，使用 live repo。
+-->
+<html lang="zh-TW" class="locked">
+<head>
+<script>
+  // PW gate early check — 已解鎖則立即移除 .locked 避免閃爍
+  if (sessionStorage.getItem('mtk-unlocked-2026') === '1') {
+    document.documentElement.classList.remove('locked');
+  }
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首爾旅遊手帳 | Mandy × 雅雅 2026</title>
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="180x180" href="icon.png">
+  <meta name="description" content="Mandy × 雅雅 2026/6/4–6/6 首爾旅遊手帳：行程、飯店、汗蒸幕、江南醫美、美食、購物 Reel 精選">
+  <meta name="apple-mobile-web-app-title" content="韓國旅遊手帳">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- A 方案字體：粉圓 2.0 + Kalam + Patrick Hand + Zen Maru Gothic + Noto Sans TC -->
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Zen+Maru+Gothic:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Phosphor Icons -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+
+<style>
+/* 粉圓 2.0：本地優先，CDN 備援 */
+@font-face {
+  font-family: 'jf-openhuninn';
+  src: url('../../mandy-morning-dashboard/assets/fonts/jf-openhuninn.ttf') format('truetype'),
+       url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@main/font/jf-openhuninn-2.0.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  /* ── Sumikko Gurashi 霧化版 ── */
+  --teal:      #9ECFCC;   /* ★ 薄荷綠不動                 */
+  --teal-lt:   #BDD8D6;   /* 淺薄荷（微降飽和）            */
+  --teal-pale: #E4F1F0;   /* 薄荷極淡                      */
+  --lavender:  #BEB8CC;   /* 薰衣草→灰紫霧                 */
+  --lav-pale:  #ECEAF2;   /* 極淡灰紫                      */
+  --yellow:    #EDE6C0;   /* 星星黃→米麥色                 */
+  --yel-deep:  #ACA078;   /* 深黃→橄欖金霧                 */
+  --cream:     #D8D4E0;   /* 背景→灰薰衣草（明顯降飽和）  */
+  --gridline:  #C8C4CE;   /* 格線→中性灰紫                 */
+  --ink:       #504858;   /* 文字深色微調                  */
+  --ink-lt:    #5F5A6B;   /* 文字中色→中性灰               */
+  --ink-pale:  #7E7986;   /* 文字淡色→中性                 */
+  --border:    #C4C0CC;   /* 邊框→中性灰                   */
+  --white:     #F8F6F8;   /* 卡片底→幾乎純白帶極淡紫       */
+  --rose:      #E4C4CC;   /* 粉紅→乾燥玫瑰                 */
+  --rose-pale: #F4ECEE;   /* 粉極淡→幾乎白                 */
+
+  --ff-hand:   'Kalam', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  --ff-serif:  'jf-openhuninn', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  --ff-sans:   'jf-openhuninn', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  --ff-en:     'Patrick Hand', cursive;
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--ff-sans);
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  background-image:
+    linear-gradient(var(--gridline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gridline) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ═══════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════ */
+.shell {
+  display: flex;
+  min-height: 100vh;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+.sidebar {
+  width: 68px;
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0 24px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  gap: 0;
+}
+
+.sidebar-logo {
+  font-family: var(--ff-hand);
+  font-size: 22px;
+  color: var(--teal);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.08em;
+  margin-bottom: 24px;
+  font-weight: 700;
+}
+
+.sidebar-divider {
+  width: 32px;
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0;
+}
+
+.nav-tab {
+  width: 44px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background .2s;
+  margin: 2px 0;
+  text-decoration: none;
+}
+.nav-tab:hover { background: var(--teal-pale); }
+.nav-tab.active { background: var(--teal-pale); }
+
+.nav-tab .icon { font-size: 18px; line-height: 1; }
+.nav-tab .label {
+  font-size: 9px;
+  color: var(--ink-lt);
+  font-family: var(--ff-sans);
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+}
+.nav-tab.active .label { color: var(--teal); font-weight: 700; }
+
+/* ═══════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════ */
+.main {
+  flex: 1;
+  padding: 0 0 60px;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════
+   HERO HEADER
+═══════════════════════════════════════ */
+.hero {
+  background: var(--white);
+  border-bottom: 1.5px solid var(--border);
+  padding: 28px 36px 24px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--teal), var(--lavender), var(--yellow));
+}
+
+.hero-left {}
+
+.hero-tag {
+  display: inline-block;
+  background: var(--teal-pale);
+  color: var(--teal);
+  border: 1px solid var(--teal-lt);
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-family: var(--ff-en);
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.hero-title {
+  font-family: var(--ff-serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.hero-sub {
+  font-family: var(--ff-hand);
+  font-size: 17px;
+  color: var(--ink-lt);
+}
+
+.hero-stamps {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+  align-items: flex-end;
+}
+
+.stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.stamp-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2.5px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.stamp-circle::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px solid;
+  border-color: inherit;
+  opacity: .4;
+}
+
+.stamp-circle.teal  { border-color: var(--teal);     color: var(--teal); }
+.stamp-circle.lav   { border-color: var(--lavender);  color: var(--lavender); }
+.stamp-circle.yel   { border-color: var(--yel-deep);  color: var(--yel-deep); }
+
+.stamp-emoji  { font-size: 22px; line-height: 1; }
+.stamp-text   { font-family: var(--ff-hand); font-size: 10px; font-weight: 700; margin-top: 1px; }
+.stamp-label  { font-size: 10px; color: var(--ink-pale); font-family: var(--ff-sans); margin-top: 4px; }
+
+/* ═══════════════════════════════════════
+   SECTION COMMON
+═══════════════════════════════════════ */
+.section {
+  padding: 32px 36px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.section-stamp-mini {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  color: var(--teal);
+  background: var(--white);
+}
+
+.section-title {
+  font-family: var(--ff-serif);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.section-en {
+  font-family: var(--ff-hand);
+  font-size: 13px;
+  color: var(--ink-pale);
+  margin-left: 2px;
+}
+
+/* ═══════════════════════════════════════
+   §1 SUMMARY CARDS (頂部快覽)
+═══════════════════════════════════════ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.sum-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sum-card-emoji { font-size: 22px; color: var(--teal); line-height: 1; }
+.sum-card-emoji i { font-size: 22px; }
+.sum-card-label {
+  font-size: 10px;
+  color: var(--ink-pale);
+  font-family: var(--ff-en);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sum-card-value {
+  font-family: var(--ff-serif);
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sum-card-sub {
+  font-family: var(--ff-hand);
+  font-size: 13px;
+  color: var(--ink-lt);
+}
+
+/* ═══════════════════════════════════════
+   §2 ITINERARY (行程)
+═══════════════════════════════════════ */
+#itinerary .section-stamp-mini { border-color: var(--teal); }
+
+.day-block { margin-bottom: 24px; }
+.day-block:last-child { margin-bottom: 0; }
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.day-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ff-hand);
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 2px solid;
+}
+
+.day-badge.d1 { background: var(--teal-pale);  border-color: var(--teal);     color: var(--teal); }
+.day-badge.d2 { background: var(--lav-pale);   border-color: var(--lavender); color: #8880A4; }
+.day-badge.d3 { background: #F0ECD8;            border-color: var(--yel-deep); color: var(--yel-deep); }
+.day-badge.d4 { background: var(--rose-pale);  border-color: var(--rose);     color: #A88898; }
+
+.day-badge-day  { font-size: 9px; line-height: 1; }
+.day-badge-num  { font-size: 18px; line-height: 1; }
+
+.day-title {
+  font-family: var(--ff-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.day-date {
+  font-family: var(--ff-hand);
+  font-size: 13px;
+  color: var(--ink-pale);
+}
+
+.timeline { position: relative; padding-left: 20px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 1.5px;
+  background: repeating-linear-gradient(
+    180deg,
+    var(--border) 0, var(--border) 6px,
+    transparent 6px, transparent 10px
+  );
+}
+
+.tl-item {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 12px;
+  position: relative;
+}
+.tl-item:last-child { margin-bottom: 0; }
+
+.tl-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--teal);
+  flex-shrink: 0;
+  margin-top: 3px;
+  position: relative;
+  left: -20px;
+  margin-right: -14px;
+}
+
+.tl-card {
+  flex: 1;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.tl-card-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: var(--teal);
+}
+.tl-card-thumb.food   { background: #F0EEF4; color: var(--lavender); }
+.tl-card-thumb.shop   { background: #EAEAF0; color: var(--lavender); }
+.tl-card-thumb.sight  { background: var(--teal-pale); color: var(--teal); }
+.tl-card-thumb.hotel  { background: #FDE8EF; color: var(--rose); }
+.tl-card-thumb.trans  { background: #EAE4F2; color: var(--ink-lt); }
+
+.tl-card-body { flex: 1; }
+
+.tl-card-time {
+  font-family: var(--ff-hand);
+  font-size: 12px;
+  color: var(--ink-pale);
+  margin-bottom: 2px;
+}
+
+.tl-card-name {
+  font-family: var(--ff-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.tl-card-note {
+  font-size: 12px;
+  color: var(--ink-lt);
+  line-height: 1.6;
+  font-family: var(--ff-sans);
+}
+
+.tl-card-tags {
+  display: flex;
+  gap: 5px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-family: var(--ff-en);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.chip.teal   { background: var(--teal-pale);  color: var(--teal); }
+.chip.lav    { background: var(--lav-pale);   color: #8880A4; }
+.chip.yel    { background: #EEEADC;           color: #8A7848; }
+.chip.rose   { background: var(--rose-pale);  color: #A88898; }
+.chip.gray   { background: #E2E0E8;           color: #5F5A6B; }
+
+/* ═══════════════════════════════════════
+   §3 ACCOMMODATION (住宿)
+═══════════════════════════════════════ */
+#accommodation .section-stamp-mini { border-color: var(--rose); color: var(--rose); }
+
+.hotel-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.hotel-card:last-child { margin-bottom: 0; }
+
+.hotel-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 12px;
+  background: var(--rose-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  flex-shrink: 0;
+}
+
+.hotel-body { flex: 1; }
+
+.hotel-name {
+  font-family: var(--ff-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.hotel-meta {
+  font-size: 12px;
+  color: var(--ink-lt);
+  line-height: 1.8;
+  font-family: var(--ff-sans);
+}
+
+.hotel-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 14px;
+}
+
+.hotel-chips { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+.hotel-note {
+  background: var(--rose-pale);
+  border-left: 3px solid var(--rose);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px;
+  font-family: var(--ff-hand);
+  font-size: 14px;
+  color: #706878;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* ═══════════════════════════════════════
+   §4 REELS (存起來)
+═══════════════════════════════════════ */
+#reels .section-stamp-mini { border-color: var(--lavender); color: var(--lavender); }
+
+.reels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.reel-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+.reel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(100,150,160,.12);
+}
+
+.reel-thumb {
+  width: 100%;
+  aspect-ratio: 4/5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  position: relative;
+  overflow: hidden;
+}
+
+.reel-thumb.c1 { background: linear-gradient(160deg, #BEB8CC, #A8A0BC); }  /* 灰薰衣草 */
+.reel-thumb.c2 { background: linear-gradient(160deg, #9ECFCC, #7AB8B5); }  /* ★薄荷不動 */
+.reel-thumb.c3 { background: linear-gradient(160deg, #EDE6C0, #D0C888); }  /* 霧麥黃   */
+.reel-thumb.c4 { background: linear-gradient(160deg, #E4C4CC, #C8A0B0); }  /* 霧粉乾燥玫 */
+.reel-thumb.c5 { background: linear-gradient(160deg, #BDD8D6, #98C0BE); }  /* 淺薄荷   */
+.reel-thumb.c6 { background: linear-gradient(160deg, #D0C8D8, #B8B0C4); }  /* 灰紫霧   */
+
+.reel-play {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  background: rgba(255,255,255,.85);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  z-index: 2;
+}
+
+/* ── 有真實圖片的 reel-thumb ── */
+.reel-thumb.has-img {
+  display: block;
+  padding: 0;
+}
+.reel-thumb.has-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s ease;
+}
+.reel-card:hover .reel-thumb.has-img img { transform: scale(1.05); }
+
+/* 平台角標 */
+.reel-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0,0,0,.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 9px;
+  color: rgba(255,255,255,.92);
+  font-family: var(--ff-en);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 圖片底部淡出遮罩（讓文字區過渡自然） */
+.reel-thumb.has-img::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, rgba(80,60,70,.28));
+  pointer-events: none;
+}
+
+/* 圖片失效時：顯示漸層 + 點擊提示 */
+.reel-thumb.has-img.img-failed::after {
+  content: '🔗';
+  background: none;
+  height: auto;
+  font-size: 28px;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.45;
+}
+
+.reel-body { padding: 10px 12px 12px; }
+
+.reel-from {
+  font-family: var(--ff-hand);
+  font-size: 11px;
+  color: var(--lavender);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.reel-title {
+  font-family: var(--ff-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+
+.reel-note {
+  font-size: 11px;
+  color: var(--ink-lt);
+  font-family: var(--ff-sans);
+  line-height: 1.5;
+}
+
+/* 分類標題：橫跨整列，不受 grid 欄數影響 */
+.reel-group-title {
+  grid-column: 1 / -1;          /* 全寬 span */
+  font-family: var(--ff-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .04em;
+  padding: 6px 4px 4px;
+  margin-top: 8px;
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reel-group-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 1.1em;
+  background: var(--lavender);
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+/* 第一個 group-title 不要上方 margin（貼頂） */
+.reels-grid > .reel-group-title:first-child {
+  margin-top: 0;
+}
+
+/* ═══════════════════════════════════════
+   §5 FOOD LIST (美食清單)
+═══════════════════════════════════════ */
+#food .section-stamp-mini { border-color: var(--yellow); color: var(--yel-deep); }
+
+.food-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.food-item {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.food-emoji {
+  font-size: 28px;
+  flex-shrink: 0;
+  line-height: 1;
+  margin-top: 2px;
+  color: var(--teal);
+}
+
+/* Phosphor icon sizing inside containers */
+.reel-thumb i          { font-size: 32px; color: rgba(255,255,255,.82); }
+.reel-play i           { font-size: 11px; color: var(--ink); }
+.stamp-emoji i         { font-size: 20px; }
+.note-card-title i     { font-size: 16px; margin-right: 2px; }
+.pack-col-title i      { font-size: 15px; margin-right: 3px; }
+.hotel-thumb i         { font-size: 36px; color: var(--rose); }
+.hotel-meta i          { font-size: 13px; color: var(--ink-pale); vertical-align: middle; }
+
+.food-body {}
+
+.food-name {
+  font-family: var(--ff-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.food-area {
+  font-family: var(--ff-hand);
+  font-size: 13px;
+  color: var(--ink-pale);
+  margin-bottom: 4px;
+}
+
+.food-note {
+  font-size: 11px;
+  color: var(--ink-lt);
+  line-height: 1.6;
+  font-family: var(--ff-sans);
+}
+
+.food-must {
+  display: inline-block;
+  background: #EEEADC;
+  border: 1px solid var(--yel-deep);
+  color: #8A7848;
+  border-radius: 8px;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-family: var(--ff-hand);
+  font-weight: 700;
+  margin-top: 5px;
+}
+
+/* ═══════════════════════════════════════
+   §6 NOTES (旅遊小筆記)
+═══════════════════════════════════════ */
+#notes .section-stamp-mini { border-color: var(--teal); }
+
+.notes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.note-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.note-card-title {
+  font-family: var(--ff-hand);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-list { list-style: none; }
+.note-list li {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.8;
+  font-family: var(--ff-sans);
+  padding-left: 16px;
+  position: relative;
+}
+.note-list li::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  color: var(--teal-lt);
+  font-size: 9px;
+  top: 4px;
+}
+
+.note-list li strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.note-hand {
+  font-family: var(--ff-hand);
+  font-size: 15px;
+  color: var(--ink-lt);
+  line-height: 1.9;
+  background: #F0EEF2;
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  margin-top: 6px;
+}
+
+/* ═══════════════════════════════════════
+   §7 PACKING (行李清單)
+═══════════════════════════════════════ */
+#packing .section-stamp-mini { border-color: var(--lavender); color: var(--lavender); }
+
+.pack-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pack-col {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.pack-col-title {
+  font-family: var(--ff-hand);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lavender);
+  margin-bottom: 10px;
+  border-bottom: 1px dashed var(--lav-pale);
+  padding-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: var(--ff-sans);
+  line-height: 1.4;
+  border-bottom: 1px solid #E2E0E8;
+}
+.check-item:last-child { border-bottom: none; }
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--lavender);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.checkbox.checked {
+  background: var(--lavender);
+  border-color: var(--lavender);
+}
+.checkbox.checked::after {
+  content: '✓';
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ═══════════════════════════════════════
+   FOOTER STAMP
+═══════════════════════════════════════ */
+.footer {
+  padding: 32px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-toolkit {
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: var(--ink-pale, #999);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--ff-sans, sans-serif);
+}
+.footer-toolkit a,
+.footer-link-btn {
+  color: var(--ink-pale, #999);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.footer-toolkit a:hover,
+.footer-link-btn:hover {
+  color: var(--teal, #6b9080);
+}
+.footer-sep { color: rgba(0,0,0,0.15); }
+@media (max-width: 760px) {
+  .footer-toolkit { font-size: 12.5px; }
+}
+
+.footer-hand {
+  font-family: var(--ff-hand);
+  font-size: 16px;
+  color: var(--ink-pale);
+}
+
+.footer-stamp {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid var(--teal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal);
+  opacity: .6;
+  position: relative;
+}
+.footer-stamp::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1px solid var(--teal);
+}
+.footer-stamp-emoji { font-size: 24px; }
+.footer-stamp-text  { font-family: var(--ff-hand); font-size: 9px; font-weight: 700; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 760px) {
+  .sidebar { display: none; }
+  .hero { flex-direction: column; align-items: flex-start; }
+  .hero-stamps { align-self: flex-end; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+  .reels-grid { grid-template-columns: 1fr 1fr; }
+  .food-grid { grid-template-columns: 1fr; }
+  .notes-grid { grid-template-columns: 1fr; }
+  .pack-cols { grid-template-columns: 1fr; }
+  .section { padding: 24px 20px; }
+  .hero { padding: 20px 20px 18px; }
+
+  /* 手機字體放大（為旅行查閱情境優化 v2 - 再放大一輪）*/
+  .sum-card-value  { font-size: 19px; }
+  .sum-card-sub    { font-size: 14.5px; }
+  .tl-card-time    { font-size: 14.5px; }
+  .tl-card-name    { font-size: 18px; }
+  .tl-card-note    { font-size: 16px; line-height: 1.7; }
+  .hotel-name      { font-size: 22px; }
+  .hotel-meta,
+  .hotel-meta span { font-size: 16px; line-height: 1.75; }
+  .food-name       { font-size: 19px; }
+  .food-area       { font-size: 15px; line-height: 1.65; }
+  .food-note       { font-size: 16px; line-height: 1.7; }
+  .reel-title      { font-size: 16px; }
+  .reel-note       { font-size: 14px; line-height: 1.6; }
+  .reel-from       { font-size: 13px; }
+  .reel-group-title { font-size: 1.45rem; }
+  .note-list li    { font-size: 16px; line-height: 1.75; }
+  .note-hand       { font-size: 17px; line-height: 1.9; }
+  .check-item      { font-size: 16px; line-height: 1.7; }
+  .section-title   { font-size: 20px; }
+  .section-en      { font-size: 11.5px; }
+  .day-title       { font-size: 18px; }
+  .day-date        { font-size: 14.5px; }
+  .copy-btn        { font-size: 13px; padding: 4px 11px; }
+}
+
+
+/* ═══════════════════════════════════════
+   COPY ADDRESS BUTTON
+═══════════════════════════════════════ */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  background: rgba(0,0,0,0.05);
+  color: var(--ink, #2b2e33);
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--ff-sans, -apple-system, sans-serif);
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.copy-btn:hover,
+.copy-btn:active {
+  background: var(--teal, #6b9080);
+  color: #fff;
+  border-color: var(--teal, #6b9080);
+}
+@media (max-width: 760px) {
+  .copy-btn { font-size: 12px; padding: 3px 10px; }
+}
+
+.copy-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: rgba(0,0,0,0.88);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: var(--ff-sans, -apple-system, sans-serif);
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+  max-width: 86%;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.copy-toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+
+/* ═══════════════════════════════════════
+   PASSWORD GATE
+═══════════════════════════════════════ */
+html.locked .shell { display: none !important; }
+html:not(.locked) #pwgate { display: none !important; }
+
+#pwgate {
+  position: fixed;
+  inset: 0;
+  background: var(--cream, #faf5ec);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: var(--ff-sans, -apple-system, sans-serif);
+}
+.pwgate-box {
+  background: #fff;
+  border: 1.5px dashed rgba(0,0,0,0.15);
+  border-radius: 16px;
+  padding: 36px 28px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+}
+.pwgate-emoji {
+  font-size: 44px;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.pwgate-title {
+  font-family: var(--ff-hand, sans-serif);
+  font-size: 22px;
+  color: var(--ink, #2b2e33);
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.pwgate-sub {
+  font-size: 13px;
+  color: var(--ink-pale, #888);
+  margin: 0 0 20px;
+}
+.pwgate-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 18px;
+  border: 1.5px solid rgba(0,0,0,0.12);
+  border-radius: 10px;
+  text-align: center;
+  letter-spacing: 0.3em;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+.pwgate-input:focus { border-color: var(--teal, #6b9080); }
+.pwgate-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  background: var(--teal, #6b9080);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pwgate-btn:active { opacity: 0.85; }
+.pwgate-msg {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #c14d4d;
+  min-height: 18px;
+  font-family: inherit;
+}
+.pwgate-input.shake {
+  animation: pwshake 0.4s;
+  border-color: #c14d4d;
+}
+@keyframes pwshake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+
+/* ═══════════════════════════════════════
+   MAP SECTION
+═══════════════════════════════════════ */
+.tl-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.card-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--cream, #faf5ec);
+  color: var(--ink, #2b2e33);
+  border: 1.5px solid rgba(0,0,0,0.15);
+  border-radius: 8px;
+  text-decoration: none;
+  font-family: var(--ff-sans, sans-serif);
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.card-action-btn:hover,
+.card-action-btn:active {
+  background: var(--teal, #6b9080);
+  color: #fff;
+  border-color: var(--teal, #6b9080);
+}
+@media (max-width: 760px) {
+  .card-action-btn { font-size: 13.5px; padding: 9px 14px; }
+}
+
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.map-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--cream, #faf5ec);
+  color: var(--ink, #2b2e33);
+  border: 1.5px solid rgba(0,0,0,0.15);
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--ff-sans, sans-serif);
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.map-action-btn:hover,
+.map-action-btn:active {
+  background: var(--teal, #6b9080);
+  color: #fff;
+  border-color: var(--teal, #6b9080);
+}
+.map-action-btn.primary {
+  background: var(--teal, #6b9080);
+  color: #fff;
+  border-color: var(--teal, #6b9080);
+}
+.map-action-btn.primary:hover { opacity: 0.9; }
+@media (max-width: 760px) {
+  .map-action-btn { font-size: 14px; padding: 10px 16px; }
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+/* 可點擊篩選 Chip */
+.map-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  font-family: var(--ff-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-lt);
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.map-filter-chip:active { transform: scale(0.94); }
+.map-filter-chip.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.map-filter-chip[data-group="itinerary"].active { background:#3a7ca5; border-color:#3a7ca5; }
+.map-filter-chip[data-group="medical"].active   { background:#b87ca0; border-color:#b87ca0; }
+.map-filter-chip[data-group="food"].active      { background:#6b9080; border-color:#6b9080; }
+.map-filter-chip[data-group="shop"].active      { background:#a47dc4; border-color:#a47dc4; }
+/* legend-dot 保留（不再顯示，以防其他地方引用） */
+.legend-item { display: none; }
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,0.2);
+  display: inline-block;
+  flex-shrink: 0;
+}
+/* 地圖 + 地點側欄 */
+.map-with-list {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+#leaflet-map {
+  flex: 1;
+  min-width: 0;
+  height: 460px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(0,0,0,0.18);
+  font-family: var(--ff-sans, -apple-system, sans-serif);
+  z-index: 1;
+}
+.map-location-list {
+  width: 168px;
+  flex-shrink: 0;
+  height: 460px;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 0 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.map-loc-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-lt);
+  font-family: var(--ff-sans);
+  padding: 8px 10px 3px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.map-loc-group-label:first-child { padding-top: 4px; }
+.map-loc-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 10px 5px 14px;
+  font-size: 12.5px;
+  font-family: var(--ff-sans);
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background .12s, color .12s;
+  border-radius: 0;
+}
+.map-loc-btn:hover  { background: var(--teal-pale); }
+.map-loc-btn.active {
+  background: var(--teal-pale);
+  color: var(--teal);
+  font-weight: 700;
+}
+/* Mobile：地點清單移至地圖下方，橫向滾動 */
+@media (max-width: 620px) {
+  .map-with-list   { flex-direction: column; }
+  #leaflet-map     { width: 100%; }
+  .map-location-list {
+    width: 100%;
+    height: auto;
+    max-height: 190px;
+    border-radius: 12px;
+  }
+}
+.map-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--ink-pale, #888);
+  font-family: var(--ff-hand, sans-serif);
+  line-height: 1.6;
+}
+.leaflet-popup-content {
+  font-family: var(--ff-sans, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 12px 14px !important;
+}
+.leaflet-popup-content a {
+  color: var(--teal, #6b9080);
+  font-weight: 600;
+  text-decoration: none;
+}
+.leaflet-popup-content a:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  #leaflet-map { height: 380px; }
+  .map-legend { font-size: 13px; }
+  .map-note { font-size: 13.5px; }
+  .leaflet-popup-content { font-size: 14.5px; }
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--teal-lt); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div id="pwgate">
+  <div class="pwgate-box">
+    <div class="pwgate-emoji">🇰🇷</div>
+    <h2 class="pwgate-title">韓國旅遊手帳</h2>
+    <p class="pwgate-sub">Mandy × 雅雅 私人空間</p>
+    <input type="password" id="pwgate-input" class="pwgate-input" placeholder="輸入密碼" inputmode="numeric" autocomplete="off">
+    <button id="pwgate-btn" class="pwgate-btn">解鎖</button>
+    <div class="pwgate-msg" id="pwgate-msg"></div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ──────────── SIDEBAR ──────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">首爾</div>
+    <div class="sidebar-divider"></div>
+
+    <a class="nav-tab active" href="#overview">
+      <span class="icon"><i class="ph ph-note-blank"></i></span>
+      <span class="label">總覽</span>
+    </a>
+    <a class="nav-tab" href="#itinerary">
+      <span class="icon"><i class="ph ph-map-trifold"></i></span>
+      <span class="label">行程</span>
+    </a>
+    <a class="nav-tab" href="#accommodation">
+      <span class="icon"><i class="ph ph-bed"></i></span>
+      <span class="label">住宿</span>
+    </a>
+    <a class="nav-tab" href="#food">
+      <span class="icon"><i class="ph ph-fork-knife"></i></span>
+      <span class="label">美食</span>
+    </a>
+    <a class="nav-tab" href="#reels">
+      <span class="icon"><i class="ph ph-film-slate"></i></span>
+      <span class="label">Reels</span>
+    </a>
+    <a class="nav-tab" href="#notes">
+      <span class="icon"><i class="ph ph-notebook"></i></span>
+      <span class="label">筆記</span>
+    </a>
+    <a class="nav-tab" href="#packing">
+      <span class="icon"><i class="ph ph-suitcase-rolling"></i></span>
+      <span class="label">行李</span>
+    </a>
+  </nav>
+
+  <!-- ──────────── MAIN ──────────── -->
+  <main class="main">
+
+    <!-- HERO -->
+    <div class="hero" id="overview">
+      <div class="hero-left">
+        <div class="hero-tag">✈ KOREA TRIP · JUN 2026</div>
+        <h1 class="hero-title">首爾旅遊手帳</h1>
+        <div class="hero-sub">Mandy × 雅雅 · 三天兩夜 ☁️</div>
+      </div>
+      <div class="hero-stamps">
+        <div class="stamp">
+          <div class="stamp-circle teal">
+            <span class="stamp-emoji"><i class="ph ph-airplane-takeoff"></i></span>
+            <span class="stamp-text">6.04</span>
+          </div>
+          <span class="stamp-label">出發</span>
+        </div>
+        <div class="stamp">
+          <div class="stamp-circle lav">
+            <span class="stamp-emoji">🇰🇷</span>
+            <span class="stamp-text">首爾</span>
+          </div>
+          <span class="stamp-label">目的地</span>
+        </div>
+        <div class="stamp">
+          <div class="stamp-circle yel">
+            <span class="stamp-emoji"><i class="ph ph-moon-stars"></i></span>
+            <span class="stamp-text">3夜</span>
+          </div>
+          <span class="stamp-label">住宿</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERVIEW SUMMARY -->
+    <section class="section" id="overview-summary">
+      <div class="summary-grid">
+        <div class="sum-card">
+          <span class="sum-card-emoji"><i class="ph ph-calendar-dots"></i></span>
+          <span class="sum-card-label">Trip Dates</span>
+          <span class="sum-card-value">6/4 – 6/6</span>
+          <span class="sum-card-sub">三天兩夜</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-card-emoji"><i class="ph ph-bed"></i></span>
+          <span class="sum-card-label">Accommodation</span>
+          <span class="sum-card-value">莊藍酒店 新林</span>
+          <span class="sum-card-sub">2 晚 · NT$3,139（Agoda）</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-card-emoji"><i class="ph ph-airplane-takeoff"></i></span>
+          <span class="sum-card-label">Flight</span>
+          <span class="sum-card-value">7C6124 / IT663</span>
+          <span class="sum-card-sub">高雄 ⇄ 金浦</span>
+        </div>
+        <div class="sum-card">
+          <span class="sum-card-emoji"><i class="ph ph-currency-krw"></i></span>
+          <span class="sum-card-label">Currency</span>
+          <span class="sum-card-value">韓元 KRW</span>
+          <span class="sum-card-sub">1 TWD ≒ 43 KRW</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- §1.5 MAP -->
+    <section class="section" id="map">
+      <div class="section-head">
+        <div class="section-stamp-mini" style="border-color:var(--teal);color:var(--teal);">
+          <i class="ph ph-map-trifold"></i>
+        </div>
+        <div>
+          <div class="section-title">地點地圖總覽</div>
+          <div class="section-en">Map Overview · 真實座標</div>
+        </div>
+      </div>
+
+      <div class="map-legend" id="map-filter-bar">
+        <button class="map-filter-chip active" data-group="all">🗺️ 全部</button>
+        <button class="map-filter-chip" data-group="itinerary">🏨 行程</button>
+        <button class="map-filter-chip" data-group="medical">💉 醫美</button>
+        <button class="map-filter-chip" data-group="food">🍽️ 美食</button>
+        <button class="map-filter-chip" data-group="shop">🛍️ 購物</button>
+      </div>
+
+      <div class="map-with-list">
+        <div id="leaflet-map"></div>
+        <div id="map-location-list" class="map-location-list"></div>
+      </div>
+
+
+    </section>
+
+    <!-- §2 ITINERARY -->
+    <section class="section" id="itinerary">
+      <div class="section-head">
+        <div class="section-stamp-mini"><i class="ph ph-map-trifold"></i></div>
+        <div>
+          <div class="section-title">每日行程</div>
+          <div class="section-en">Day-by-Day Itinerary</div>
+        </div>
+      </div>
+
+      <!-- DAY 1 -->
+      <div class="day-block">
+        <div class="day-header">
+          <div class="day-badge d1">
+            <span class="day-badge-day">DAY</span>
+            <span class="day-badge-num">1</span>
+          </div>
+          <div>
+            <div class="day-title">抵達首爾</div>
+            <div class="day-date">6 月 4 日（四）</div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div class="tl-card-thumb trans"><i class="ph ph-airplane-landing"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">13:00 → 16:55</div>
+                <div class="tl-card-name">濟州航空 7C6124 · 抵達金浦 GMP</div>
+                <div class="tl-card-note">高雄小港 → 金浦（2h55m）/ 訂位代號 EC66FG / 出關後搭機場線（AREX）→ 弘大入口轉 2 號線 → 新林站約 45-50 分 / 入境後辦 T-money</div>
+                <div class="tl-card-tags">
+                  <span class="chip gray">交通</span>
+                  <span class="chip teal">去程</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div class="tl-card-thumb hotel"><i class="ph ph-bed"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">≈ 18:00 抵達入住</div>
+                <div class="tl-card-name">莊藍酒店 (Trang Blue Hotel)</div>
+                <div class="tl-card-note">韓國 首爾 관악구 신림동 7길 52 (08759) / 最近站：地鐵 2 號線新林站 步行約 3-4 分鐘 / 飯店 15:00 起可入住，飛機 16:55 落地預計 18:00 抵達 / 電話 +82-2-2898-9000 / Agoda 訂單 #1727608543 / 6/1 自動扣款 NT$3,139</div>
+                <div class="tl-card-tags">
+                  <span class="chip rose">住宿</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div class="tl-card-thumb sight"><i class="ph ph-buildings"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">下午</div>
+                <div class="tl-card-name">待填入景點 / 活動</div>
+                <div class="tl-card-note">把行程告訴我，我幫你填進來</div>
+                <div class="tl-card-tags">
+                  <span class="chip teal">景點</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 2 -->
+      <div class="day-block">
+        <div class="day-header">
+          <div class="day-badge d2">
+            <span class="day-badge-day">DAY</span>
+            <span class="day-badge-num">2</span>
+          </div>
+          <div>
+            <div class="day-title">醫美日・江南</div>
+            <div class="day-date">6 月 5 日（五）</div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color: var(--lavender);"></div>
+            <div class="tl-card" style="border-color: var(--lav-pale);">
+              <div class="tl-card-thumb shop"><i class="ph ph-shopping-bag"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">上午</div>
+                <div class="tl-card-name">行程待填入</div>
+                <div class="tl-card-note">⏰ <strong>13:30 前抵達江南站 5 號出口</strong>（地鐵 2 號線新林站→江南站約 15-20 分，從出口走到 363 江南塔再 5 分鐘，留 20+ 分 buffer） / 14:00 預約絕對不能遲到</div>
+                <div class="tl-card-tags">
+                  <span class="chip lav">購物</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color: var(--rose);"></div>
+            <div class="tl-card" style="border-color: var(--rose-pale);">
+              <div class="tl-card-thumb hotel"><i class="ph ph-syringe"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">14:00 報到</div>
+                <div class="tl-card-name">江南醫美診所預約（兩位）</div>
+                <div class="tl-card-note">
+                  📍 363 강남타워 7층（江南大路 363 · 363 江南塔 7 樓）<button class="copy-btn" data-copy="서울특별시 서초구 강남대로 363 363강남타워 7층">複製韓文地址</button><br>
+                  🚇 江南站 5 號出口右手邊 / 7 樓前台登記後在大廳等候<br>
+                  📄 <strong>必帶護照</strong>（沒帶不能做）<br>
+                  ⏰ <strong>遲到 10 分鐘自動取消</strong>，迫切的話打電話確認<br>
+                  💧 <strong>素顏前往</strong>（可塗防曬），方便判斷膚況<br>
+                  🤰 備孕／懷孕／哺乳期只能做 LDM（其他項目不建議）
+                </div>
+                <div class="tl-card-tags">
+                  <span class="chip rose">醫美</span>
+                  <span class="chip teal">江南</span>
+                  <span class="chip gray">14:00 鐵錨</span>
+                </div>
+                <div class="tl-card-actions">
+                  <a href="https://map.naver.com/p/search/%EC%84%9C%EC%B4%88%EA%B5%AC%20%EA%B0%95%EB%82%A8%EB%8C%80%EB%A1%9C%20363%20363%EA%B0%95%EB%82%A8%ED%83%80%EC%9B%8C"
+                     target="_blank" rel="noopener" class="card-action-btn">
+                    📍 NAVER 路線
+                  </a>
+                  <a href="kakaot://launch"
+                     onclick="setTimeout(function(){window.location.href='https://kakaot.kakao.com/';},800);"
+                     class="card-action-btn">
+                    🚖 Kakao T 叫車
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color: var(--yel-deep);"></div>
+            <div class="tl-card" style="border-color: #EAEAF0;">
+              <div class="tl-card-thumb sight"><i class="ph ph-coffee"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">療程後 → 晚上</div>
+                <div class="tl-card-name">江南站周邊或回新林</div>
+                <div class="tl-card-note">療程後皮膚敏感建議避免上妝 / 江南站附近吃飯 or 回新林飯店休息 / 行程待填入</div>
+                <div class="tl-card-tags">
+                  <span class="chip yel">自由</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 3 -->
+      <div class="day-block">
+        <div class="day-header">
+          <div class="day-badge d3">
+            <span class="day-badge-day">DAY</span>
+            <span class="day-badge-num">3</span>
+          </div>
+          <div>
+            <div class="day-title">最後一天・回程</div>
+            <div class="day-date">6 月 6 日（六）</div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color: var(--yel-deep);"></div>
+            <div class="tl-card" style="border-color: #EAEAF0;">
+              <div class="tl-card-thumb sight"><i class="ph ph-flower-lotus"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">上午 → 下午</div>
+                <div class="tl-card-name">行程待填入</div>
+                <div class="tl-card-note">把你和雅雅的計畫傳給我（⚠️ 新林→金浦約 50-60 分，記得 <strong>17:30 前</strong>到金浦機場，比新村版多預留 30 分）</div>
+                <div class="tl-card-tags">
+                  <span class="chip yel">文化</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color: var(--rose);"></div>
+            <div class="tl-card" style="border-color: var(--rose-pale);">
+              <div class="tl-card-thumb trans"><i class="ph ph-airplane-takeoff"></i></div>
+              <div class="tl-card-body">
+                <div class="tl-card-time">20:35 → 22:40</div>
+                <div class="tl-card-name">虎航 IT663 · 金浦 → 高雄</div>
+                <div class="tl-card-note">3h5m / 訂位代號 S5U7KC / <strong>建議 17:30 前到金浦</strong>（新林→金浦約 50-60 分，要算清楚通勤時間）/ 免稅店最後衝刺</div>
+                <div class="tl-card-tags">
+                  <span class="chip gray">交通</span>
+                  <span class="chip rose">回程</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §3 ACCOMMODATION -->
+    <section class="section" id="accommodation">
+      <div class="section-head">
+        <div class="section-stamp-mini" style="border-color:var(--rose);color:var(--rose);"><i class="ph ph-bed"></i></div>
+        <div>
+          <div class="section-title">住宿資訊</div>
+          <div class="section-en">Where We Stay</div>
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <div class="hotel-thumb"><i class="ph ph-building"></i></div>
+        <div class="hotel-body">
+          <div class="hotel-name">莊藍酒店 (Trang Blue Hotel)</div>
+          <div class="hotel-meta">
+            <span><i class="ph ph-map-pin"></i> 서울 관악구 신림동 7길 52 (08759) <button class="copy-btn" data-copy="서울 관악구 신림동 7길 52">複製韓文地址</button></span>
+            <span><i class="ph ph-phone"></i> +82-2-2898-9000</span>
+            <span><i class="ph ph-subway"></i> 最近地鐵 2 號線「新林站」步行約 3-4 分鐘</span>
+            <span><i class="ph ph-clock"></i> Check-in 6/4 (四) 15:00</span>
+            <span><i class="ph ph-clock"></i> Check-out 6/6 (六)</span>
+            <span><i class="ph ph-receipt"></i> Agoda #1727608543 · 2 晚 NT$3,139</span>
+          </div>
+          <div class="hotel-chips">
+            <span class="chip teal">新林（冠岳區）</span>
+            <span class="chip gray">2 號線直達江南 15-20 分</span>
+            <span class="chip rose">離江南醫美較近</span>
+          </div>
+          <div class="hotel-note">
+            💡 住新林實際更靠江南：地鐵 2 號線直達江南站只要 15-20 分（比住新村快）。但去弘大、安國這些北邊景點要多花時間（25-40 分），美食採購安排要算進去。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §4 FOOD -->
+    <section class="section" id="food">
+      <div class="section-head">
+        <div class="section-stamp-mini" style="border-color:var(--yel-deep);color:var(--yel-deep);"><i class="ph ph-fork-knife"></i></div>
+        <div>
+          <div class="section-title">必吃美食清單</div>
+          <div class="section-en">Food Must-Try</div>
+        </div>
+      </div>
+
+      <div class="food-grid">
+        <div class="food-item">
+          <i class="ph ph-bread food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">London Bagel Museum</div>
+            <div class="food-area">安國站 2 號出口 · 北村路4街20 <button class="copy-btn" data-copy="서울 종로구 북촌로4길 20">複製韓文</button></div>
+            <div class="food-note">貝果天花板！安國店排隊比本店短很多。可外帶不包餡回台灣。</div>
+            <div class="food-must">★ 必吃</div>
+          </div>
+        </div>
+        <div class="food-item">
+          <i class="ph ph-bread food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">Artist Bakery 鹽麵包</div>
+            <div class="food-area">安國站 1 號出口 · 安國洞167 <button class="copy-btn" data-copy="서울 종로구 안국동 167">複製韓文</button></div>
+            <div class="food-note">最新爆紅鹽麵包！白色歐風店面，出口右手邊就看到。可外帶回台灣。</div>
+            <div class="food-must">★ 必吃</div>
+          </div>
+        </div>
+        <div class="food-item">
+          <i class="ph ph-shrimp food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">花蟹世界 꽃게나라 弘大店</div>
+            <div class="food-area">弘大入口站 8/9 出口步行 3-5 分鐘 · 2F, 136-3 Eoulmadang-ro <button class="copy-btn" data-copy="서울 마포구 어울마당로 136-3 2층">複製韓文</button></div>
+            <div class="food-note">鮮甜無腥蟹黃！2人點1份醬油+1份辣味定食（各附飯+大醬湯）+ 海鮮煎餅，共約 ₩50,000（NT$1,200），每人 NT$600 超值 🦀</div>
+            <div class="food-must">★ 必吃</div>
+          </div>
+        </div>
+        <div class="food-item">
+          <i class="ph ph-ice-cream food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">杜拜巧克力冰淇淋</div>
+            <div class="food-area">聖水洞 <button class="copy-btn" data-copy="두바이 초콜릿 아이스크림 성수">複製店名搜尋</button></div>
+            <div class="food-note">好吃到哭！排隊也值得，聖水洞必訪甜點</div>
+            <div class="food-must">★ 必吃</div>
+          </div>
+        </div>
+        <div class="food-item">
+          <i class="ph ph-coffee food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">水蜜桃美式 + 2 shots</div>
+            <div class="food-area">韓國咖啡廳 · @serrano615_</div>
+            <div class="food-note">幾乎每天必喝！水蜜桃美式加兩個 shot，甜度剛好又有咖啡感。</div>
+          </div>
+        </div>
+        <div class="food-item">
+          <i class="ph ph-plant food-emoji"></i>
+          <div class="food-body">
+            <div class="food-name">Rafre Fruit 라프레플루트</div>
+            <div class="food-area">
+              聖水洞店：城東區 聖水洞一街 685-495 <button class="copy-btn" data-copy="서울 성동구 성수동1가 685-495">複製聖水洞</button><br>
+              西村店：鍾路區 玉仁洞108（景福宮旁） <button class="copy-btn" data-copy="서울 종로구 옥인동 108">複製西村</button>
+            </div>
+            <div class="food-note">草莓山鮮奶油甜而不膩！西村店週一公休 12:30–18:30。跟安國貝果+鹽麵包一起排超順。</div>
+            <div class="food-must">★ 必吃</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §5 REELS -->
+    <section class="section" id="reels">
+      <div class="section-head">
+        <div class="section-stamp-mini" style="border-color:var(--lavender);color:var(--lavender);"><i class="ph ph-film-slate"></i></div>
+        <div>
+          <div class="section-title">存起來的 Reels</div>
+          <div class="section-en">Saved Posts & Reels</div>
+        </div>
+      </div>
+
+      <div class="reels-grid">
+        <div class="reel-group-title">美食・飲品</div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@anyou.kr/post/DXEKxg9k5fH','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/670474939_17928097182258468_6167892548080563046_n.jpg"
+              alt="首爾草莓奶油蛋糕"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @anyou.kr</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@anyou.kr · 景福宮 / 聖水洞</div>
+            <div class="reel-title">首爾 No.1 草莓奶油蛋糕 🍓</div>
+            <div class="reel-note">景福宮分店免排隊！聖水洞本店要等 1 小時。奶油控也會愛上這家。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@zz.eatt/post/DYR3Um9Cbxv','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/687519596_17960877537110685_1971254953769811404_n.jpg"
+              alt="聖水洞杜拜巧克力冰淇淋"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @zz.eatt</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@zz.eatt · 聖水洞</div>
+            <div class="reel-title">聖水洞杜拜巧克力冰淇淋 🍫</div>
+            <div class="reel-note">好吃到哭！活該排隊。聖水洞必吃，不要錯過。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@serrano615_/post/DYcMW-uAbf6','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/1778228b6f4301af.jpg"
+              alt="水蜜桃美式"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @serrano615_</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@serrano615_ · 咖啡廳</div>
+            <div class="reel-title">水蜜桃美式 + 2 shots ☕</div>
+            <div class="reel-note">在韓國幾乎每天一杯。現在回來還在想。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@jolly._.1231/post/DYlayOagUbg','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702273111_17968885887103584_2099706357415944761_n.jpg"
+              alt="弘大醬蟹"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @jolly._.1231</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@jolly._.1231 · 花蟹世界 꽃게나라</div>
+            <div class="reel-title">弘大醬蟹 · 2人 NT$1,200 🦀</div>
+            <div class="reel-note">鮮甜無腥！大醬湯是此行最好喝。弘大入口站 8/9 出口 3 分鐘，地鐵 2 號線直達。</div>
+          </div>
+        </div>
+        <!-- Row 4 -->
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@mirandasue_0811/post/DYmhYv2AcHX','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/671809629_1532698588418523_889202135766553954_n.jpg"
+              alt="Rafre Fruit 西村"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @mirandasue_0811</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@mirandasue_0811 · 西村</div>
+            <div class="reel-title">Rafre Fruit 西村店 🍓</div>
+            <div class="reel-note">不用擠聖水洞！環境一樣絕美，草莓山鮮奶油甜而不膩。景福宮旁，跟安國站貝果一起排。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DWltnn1gQ_c/','_blank')">
+          <div class="reel-thumb c6 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/657447835_18139492723504324_8652017281088871964_n.jpg"
+              alt="星巴克杜拜巧克力星冰樂"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @dayoff_albee</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@dayoff_albee · 星巴克韓國限定</div>
+            <div class="reel-title">杜拜巧克力星冰樂 🍫</div>
+            <div class="reel-note">韓國 SBUX 限定新品，台灣喝不到。手刀衝一杯，回來再想。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DVtVqJ7E33b/','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/649233126_18542943229070587_1461496284557119648_n.jpg"
+              alt="明洞烤起司年糕"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @shishi_bao</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@shishi_bao · 明洞小吃</div>
+            <div class="reel-title">明洞烤起司年糕 🧀</div>
+            <div class="reel-note">爆紅療癒系！烤起司 + 烤起司年糕，加爆煉乳，每份 ₩5,000，明洞兩家攤位有售。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@yahui_0919/post/DYuH6oRElpb','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/705030355_1667384641053190_127955097921480476_n.jpg"
+              loading="lazy"
+              alt="CU 便利店餅乾"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @yahui_0919</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@yahui_0919 · CU 便利店</div>
+            <div class="reel-title">CU 必買餅乾兩口味 🍪</div>
+            <div class="reel-note">墨西哥捲餅 &amp; 香蒜奶油口味！CU 不一定兩款都有，看到墨西哥捲餅就多帶幾包回台灣，只帶一包超後悔。</div>
+          </div>
+        </div>
+        <div class="reel-group-title">購物・美妝・醫美</div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@716lchnuy/post/DYR-lHLmevf','_blank')">
+          <div class="reel-thumb c1 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/696062887_17872005177609638_4606479233222138885_n.jpg"
+              alt="韓國大創頭髮香水"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @716lchnuy</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@716lchnuy · 大創 DAISO</div>
+            <div class="reel-title">大創頭髮香水 ₩3,000 💜</div>
+            <div class="reel-note">換算台幣才 64 元！台灣賣 100 多。後悔沒多買幾瓶，必掃。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DYThhRjuEx3/','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/695877331_18588044452010627_5845102936764182616_n.jpg"
+              alt="韓國大創必買9件"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @11.sns</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@11.sns · 韓國大創</div>
+            <div class="reel-title">韓國大創必買 9 件！🛍️</div>
+            <div class="reel-note">超長片，滿滿好物。出發前先把這部看完再去掃貨！</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@fz252525/post/DYUo2aJDyVm','_blank')">
+          <div class="reel-thumb c6 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/689280787_18585646183004499_8183743605911915359_n.jpg"
+              alt="黃金微針 Dr. Evers"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @fz252525</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@fz252525 · 明洞醫美</div>
+            <div class="reel-title">韓國黃金微針 💉</div>
+            <div class="reel-note">Dr. Evers Clinic 明洞 8 號出口 50m。比台灣便宜 $5000！週日有開，適合快閃族。</div>
+          </div>
+        </div>
+        <!-- Row 3 -->
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@benjaminclinic_tw/post/DYoYScNkXXs','_blank')">
+          <div class="reel-thumb c1 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/704782936_17869287513653973_1439461861255300217_n.jpg"
+              alt="韓國6月購物折扣"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @benjaminclinic_tw</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@benjaminclinic_tw · 購物情報</div>
+            <div class="reel-title">6 月韓國購物大折扣 🛍️</div>
+            <div class="reel-note">⚡UNIQLO 感謝祭 5/30–6/5（你在！）· MUSINSA 6/14–6/24 · SPAO 6/25 起，出發前看完！</div>
+          </div>
+        </div>
+        <!-- Row 5 - IG batch 1 -->
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DSphSffj6Hk/','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/588873013_1521189262503679_1388401849664915141_n.jpg"
+              alt="韓國美妝店避雷"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @mrskincareiscoming</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@mrskincareiscoming · 美妝採購</div>
+            <div class="reel-title">美妝店旗艦店避雷 💄</div>
+            <div class="reel-note">某間旗艦店不要去！弘大、釜山有更便宜的點。看完再買不踩雷。</div>
+          </div>
+        </div>
+        <!-- Row 6 - IG batch 2 -->
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DYglBZouflw/','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702625021_18589500562010627_6571515497072927153_n.jpg"
+              alt="韓國大創家事皂"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @11.sns</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@11.sns · 大創 DAISO</div>
+            <div class="reel-title">大創神級家事皂 🧼</div>
+            <div class="reel-note">一物多用！洗蔬果、洗刷具都行，網友敲碗等實測。掃貨清單再加一條。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DWd-lmhiflg/','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/657279546_18586241770057738_3897680318650771095_n.jpg"
+              alt="韓國藥局中文藥師"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @coco_161.8</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@coco_161.8 · 藥局購物</div>
+            <div class="reel-title">韓國藥局有中文藥師 💊</div>
+            <div class="reel-note">Lumiere Pharm Seoul 推薦！藥師會講中文，諮詢買藥順手又安心。痛經藥 / 保健品 / 美白丸都能問。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@qb__28/post/DYuQaI_EXLc','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/705822611_17931385683268459_9135394264860611871_n.jpg"
+              loading="lazy"
+              alt="大創必買清單"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @qb__28</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@qb__28 · 大創 DAISO</div>
+            <div class="reel-title">大創 × 鄭瑄茉聯名必買 🛍️</div>
+            <div class="reel-note">水米粒底液 / 水米氣粒粉餅 / 霜面粉底液 / 定妝噴霧 / THE LAB 小蘇打洗臉系列。去明洞本店掃一輪，韓國 DAISO 直購比代購便宜很多！</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@teppei1915/post/DY00uqfmC6s','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/708294539_17940388359231256_4642156561910435638_n.jpg"
+              loading="lazy"
+              alt="南大門老奶奶搓澡巾"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @teppei1915</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@teppei1915 · 南大門市場</div>
+            <div class="reel-title">南大門老奶奶搓澡巾 🧖‍♀️</div>
+            <div class="reel-note">正宗老字號，細膩柔暖材質，搓死皮，價位不貴，送禮自用兩相宜。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@bonnie_23studio/post/DY1M-fLkhTA','_blank')">
+          <div class="reel-thumb c6 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/707511942_17950148016175083_5483573201016659681_n.jpg"
+              loading="lazy"
+              alt="弘大 ason 包包店"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')"
+            >
+            <div class="reel-badge">Threads · @bonnie_23studio</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@bonnie_23studio · 弘大購物</div>
+            <div class="reel-title">弘大 ason 包包店 👜</div>
+            <div class="reel-note">弘大必逛！包包超好看，店內現折，流浪包最熱門，皮軟耐裝。也可代購，連絡作者詢價。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@lucky0314__/post/DY6HDA2D9FQ','_blank')">
+          <div class="reel-thumb c3">
+            💧
+            <div class="reel-badge">Threads · @lucky0314__</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@lucky0314__ · Olive Young 好物</div>
+            <div class="reel-title">Olive Young 水光保濕噴霧 💧</div>
+            <div class="reel-note">早上噴兩下臉像喝飽水！Anua PDRN 玻尿酸膠囊噴霧，超適合6月首爾夏天。後續上妝超貼不浮粉，Olive Young 找！</div>
+          </div>
+        </div>
+
+        <div class="reel-group-title">機場・入境・行李</div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@simsgogo/post/DYNPgdjiZ2U','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/695105174_17879737224569756_2904701783236686843_n.jpg"
+              alt="2026韓國入境新制"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @simsgogo</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@simsgogo · 入境攻略</div>
+            <div class="reel-title">2026 韓國入境大改革 ✈️</div>
+            <div class="reel-note">e-Arrival Card 取代紙本 / SeS 自動通關 10 秒搞定，落地就辦！</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@lai__1122/post/DYmu3vsElao','_blank')">
+          <div class="reel-thumb c6 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702669145_17947709007176953_6355137967924177232_n.jpg"
+              alt="虎航登機箱尺寸踩雷"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @lai__1122</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@lai__1122 · 虎航行李</div>
+            <div class="reel-title">虎航登機箱踩雷 🧳</div>
+            <div class="reel-note">看似一樣大的包，舊的可以、新的卻不行！廉航尺寸標準前後有差。⚠️ 妳回程搭 IT663 必看，行前再量一次。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@siasopretty/post/DYezJZZGZda','_blank')">
+          <div class="reel-thumb c1 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702544724_17943938841228869_3030723481619077196_n.jpg"
+              alt="6月韓國機票降價"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @siasopretty</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@siasopretty · 機票情報</div>
+            <div class="reel-title">6 月韓國機票降價 ✈️</div>
+            <div class="reel-note">燃油附加費下調，短程線優惠 10-20%！6 月是購票好時機（妳已訂了，留作下次參考）。</div>
+          </div>
+        </div>
+        <!-- Row 10 - Threads batch 6 (final) -->
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@anyou.kr/post/DWgrRQVk58M','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/656039917_26115588458099961_1924141273873059628_n.jpg"
+              alt="SeS 機場快速通關"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @anyou.kr</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@anyou.kr · 入境快速通關</div>
+            <div class="reel-title">SeS 5 分鐘出關 ⚡</div>
+            <div class="reel-note">像 VIP 一樣免排隊！入境前現場辦理。⚠️ 原文是仁川的，妳飛金浦——出發前查一下金浦 SeS 位置。</div>
+          </div>
+        </div>
+        <div class="reel-group-title">支付・交通・工具 App</div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@huhu_travel/post/DYb4XpWAfOh','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/684931010_18053574446556163_6723237059555889995_n.jpg"
+              alt="韓國必備App"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @huhu_travel</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@huhu_travel · 旅遊工具</div>
+            <div class="reel-title">韓國必備 App 清單 📱</div>
+            <div class="reel-note">出發前先裝好！地圖、交通、翻譯全包，一個人也能在韓國到處跑。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DYUJIU_zM5j/','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/696983649_17923549452339703_802157677290328713_n.jpg"
+              alt="CHECK IN SEOUL 卡"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @taimanshalang_korean</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@taimanshalang_korean · 交通與折扣</div>
+            <div class="reel-title">CHECK IN SEOUL 必收卡 💳</div>
+            <div class="reel-note">交通卡 + 百貨/超市/咖啡廳折扣！下載 APP 查餘額和附近店家，自由行省錢神器。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DXZTjy1jzGn/','_blank')">
+          <div class="reel-thumb c6 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/671227664_18582964219020191_6186217629906739559_n.jpg"
+              alt="首爾免費領禮品"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @peiijing__</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@peiijing__ · 免費禮品</div>
+            <div class="reel-title">首爾免費歡迎禮 🎁</div>
+            <div class="reel-note">明洞樂天百貨領 T-money 交通卡 + Olive Young 歡迎禮，旅客專屬，記得帶護照！</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/p/DYCdCInjWvI/','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/692579283_1779478443333753_594167357053851727_n.jpg"
+              alt="韓國旅遊支付攻略"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @beurlife.tw</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@beurlife.tw · 支付攻略</div>
+            <div class="reel-title">韓國最強支付組合 💳</div>
+            <div class="reel-note">LINE Pay 回饋砍到 15%！改用悠遊付走 TWQR 最高 30% 回饋，信用卡 + TWQR 是 2026 最省組合。</div>
+          </div>
+        </div>
+        <!-- Row 9 - Threads batch 5 -->
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@wenyiii0/post/DYokJxmnx7y','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702716527_17925223821338424_178692107995237252_n.jpg"
+              alt="Tmoney + Mastercard"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @wenyiii0</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@wenyiii0 · 數位支付</div>
+            <div class="reel-title">手機綁 Mastercard ≈ T-money 💳</div>
+            <div class="reel-note">2 天快閃完全不帶現金！Tmoney APP 綁 Mastercard，地鐵、商店一機搞定。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@yisheng_0222/post/DYcaA3zkvQe','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/702044049_17950242480153252_7274911185822179221_n.jpg"
+              alt="WOWPASS + 氣候卡"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @yisheng_0222</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@yisheng_0222 · 交通卡</div>
+            <div class="reel-title">WOWPASS + 氣候卡 🎫</div>
+            <div class="reel-note">兩張卡分開用！氣候卡只能用在首爾範圍，跨區要補票。Tmoney 跟 WOWPASS 也是兩套系統別搞混。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@huang__10/post/DWvBZYOieXR','_blank')">
+          <div class="reel-thumb c3 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/661375463_17955654438096625_4906848916832230847_n.jpg"
+              alt="LINE Pay 韓國回饋"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @huang__10</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@huang__10 · LINE Pay 回饋</div>
+            <div class="reel-title">LINE Pay 莫名多 ₩3,000 💰</div>
+            <div class="reel-note">在韓國刷 LINE Pay，回饋 + 獎勵突然冒近 3,000 元！搭 #22 悠遊付 TWQR 比較看哪個對妳划算。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@moojoo00731/post/DYyoKWpCL4m','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/706891185_17914304436386136_894915713555347837_n.jpg"
+              loading="lazy"
+              alt="7-11 ibon 買 eSIM"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @moojoo00731</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@moojoo00731 · 購 eSIM 攻略</div>
+            <div class="reel-title">7-11 ibon 現場買 eSIM 📱</div>
+            <div class="reel-note">ibon 機台可以買 eSIM（酷遊卡），現場列印 QR code 不用等 email。比網路訂快，適合臨出發前補貨。</div>
+          </div>
+        </div>
+        <div class="reel-group-title">禮儀・文化</div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DX6qColT5Na/','_blank')">
+          <div class="reel-thumb c1 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/685935138_4400969363515704_7969348744561551991_n.jpg"
+              alt="韓國旅遊潛規則禮儀"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @sherryluerr</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@sherryluerr · 旅遊禮儀</div>
+            <div class="reel-title">韓國 5 個潛規則 ⚠️</div>
+            <div class="reel-note">博愛座別坐 / 公車禁手搖 / 外帶不能內用 / 自己收餐盤 / 吃完去咖啡廳聊——記下來不被白眼。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DXilLX1kVZh/','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/674447305_17931188469248127_3178630336910144590_n.jpg"
+              alt="韓國 5 個社死瞬間"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @rg_koreago</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@rg_koreago · 文化禮儀</div>
+            <div class="reel-title">韓國 5 個社死瞬間 😱</div>
+            <div class="reel-note">垃圾分類 / 廁所 / 餐桌——5 個容易踩雷的瞬間。台灣人其實大多沒問題，先看一下別尷尬。</div>
+          </div>
+        </div>
+        <!-- Row 7 - IG batch 3 -->
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/p/DXyA1gpCe8g/','_blank')">
+          <div class="reel-thumb c1 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/685017182_950259994508324_3987064988802880365_n.jpg"
+              alt="濟州島過馬路被罰"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @everyday.news88</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@everyday.news88 · 法規踩雷</div>
+            <div class="reel-title">沒走斑馬線罰 ₩20,000 ⚠️</div>
+            <div class="reel-note">台灣遊客在濟州島喜獲罰單一張！韓國交通執法很嚴，乖乖等綠燈走斑馬線。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/C_neyltyXXE/','_blank')">
+          <div class="reel-thumb c4 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/506254796_1797121027887773_3956550422759058467_n.jpg"
+              alt="汗蒸幕流程教學"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @_food.travel</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@_food.travel · 汗蒸幕教學</div>
+            <div class="reel-title">汗蒸幕流程一次上手 ♨️</div>
+            <div class="reel-note">第一次汗蒸幕的完整 SOP 教學！原文示範釜山，但**流程全韓通用**——妳去삼모스포렉스也照這套走（更衣→淋浴→泡澡→蒸→搓澡）。⚠️ 太陽海水已永久關閉，改去新林站的삼모스포렉스。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/p/DXRd5rBie8j/','_blank')">
+          <div class="reel-thumb c5 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/670435954_18388268410090481_993521562126483076_n.jpg"
+              alt="汗蒸幕潛規則"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @creatrip.tw</div>
+            <div class="reel-play"><i class="ph-fill ph-arrow-square-out"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@creatrip.tw · 汗蒸幕禮儀</div>
+            <div class="reel-title">汗蒸幕潛規則 ♨️</div>
+            <div class="reel-note">兩個女生穿橘色幕服喝甜米露的招牌畫面！必懂潛規則——跟 #30 流程教學一起看，DAY 1 進삼모스포렉스前必複習。畫面跟妳+雅雅情境一模一樣。</div>
+          </div>
+        </div>
+        <div class="reel-card" onclick="window.open('https://www.threads.com/@missman_diary/post/DYtsFktk1mL','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/705567864_2378325972661631_2505643493094150510_n.jpg"
+              loading="lazy"
+              alt="韓國6月飛蟲警告"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Threads · @missman_diary</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@missman_diary · 旅遊安全</div>
+            <div class="reel-title">6月韓國大量飛蟲出沒 🫠</div>
+            <div class="reel-note">6月韓國特別多！5大預防措施記起來：備防蟲噴霧、避免露太多皮膚、晚上戶外小心。跟雅雅出門前看一下。</div>
+          </div>
+        </div>
+        <div class="reel-group-title">其他（待補）</div>
+        <div class="reel-card" onclick="window.open('https://www.instagram.com/reel/DXULf-mE7sS/','_blank')">
+          <div class="reel-thumb c2 has-img">
+            <img
+              src="https://cdn.jsdelivr.net/gh/mandy0203-ops/korea-trip-yuki@main/assets/683238639_18579927619056400_8826111170094122958_n.jpg"
+              alt="@whitesunnie 韓國 Reel"
+              onerror="this.style.cssText='opacity:0;position:absolute';this.parentElement.classList.add('img-failed')" 
+            >
+            <div class="reel-badge">Instagram · @whitesunnie</div>
+            <div class="reel-play"><i class="ph-fill ph-play"></i></div>
+          </div>
+          <div class="reel-body">
+            <div class="reel-from">@whitesunnie · 韓國</div>
+            <div class="reel-title">[待 Mandy 補] ✏️</div>
+            <div class="reel-note">這支 IG 沒露描述抓不到，圖看起來可能是行程／景點。妳記得是什麼主題嗎？</div>
+          </div>
+        </div>
+        <!-- Row 8 - IG batch 4 (final) -->
+      </div>
+    </section>
+
+    <!-- §6 NOTES -->
+    <section class="section" id="notes">
+      <div class="section-head">
+        <div class="section-stamp-mini"><i class="ph ph-notebook"></i></div>
+        <div>
+          <div class="section-title">旅遊小筆記</div>
+          <div class="section-en">Travel Tips & Notes</div>
+        </div>
+      </div>
+
+      <div class="notes-grid">
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-credit-card"></i> 金錢 & 交通</div>
+          <ul class="note-list">
+            <li>T-money 卡：機場 7-11 購買，搭地鐵＋公車</li>
+            <li>換匯：明洞換匯所 > 機場（匯率較好）</li>
+            <li>信用卡：<strong>待填入你的卡別</strong> 有無回饋</li>
+            <li>計程車：Kakao T app，比路邊攔車安全</li>
+            <li>金浦→新林飯店：地鐵機場線（AREX）到弘大入口（10 分）→ 2 號線到新林站（約 35 分）/ 全程約 50-60 分 / 計程車約 ₩35,000–45,000 (NT$800-1,000)</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-wifi-high"></i> 網路 & 通訊</div>
+          <ul class="note-list">
+            <li>SIM 卡：<strong>待填入</strong>（Klook / 機場取件）</li>
+            <li>Pocket Wi-Fi：若共用一台記得輪流充電</li>
+            <li>免費 Wi-Fi：便利店、地鐵站普遍有</li>
+            <li>緊急聯絡：台灣駐韓代表處 +82-2-399-2767</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-chats"></i> 韓文常用句</div>
+          <div class="note-hand">
+            얼마예요? — 多少錢？<br>
+            감사합니다 — 謝謝<br>
+            주세요 — 請給我<br>
+            화장실 어디예요? — 廁所在哪？<br>
+            사진 찍어도 돼요? — 可以拍照嗎？
+          </div>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-airplane-landing"></i> 入境 & 通關</div>
+          <ul class="note-list">
+            <li><strong>e-Arrival Card</strong>：紙本入境卡已廢，入境前 72 小時線上填電子版</li>
+            <li><strong>SeS 自動通關</strong>：落地走人工一次 → 辦理 SeS 後下次 10 秒通關（效期同護照）。⚠️ 妳飛金浦：金浦國際航廈 1 樓有 SeS 辦理處，行前 Naver 搜「김포공항 SeS」確認位置</li>
+            <li>辦了 SeS 連電子入境卡都免填，直接走閘門</li>
+            <li>SeS ≠ Smart Pass（SeS = 入出境 / Smart Pass = 出境快速安檢）</li>
+            <li>換新護照後需重辦，護照最後一頁會貼貼紙</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-shopping-bag"></i> 購物攻略</div>
+          <ul class="note-list">
+            <li><strong>Olive Young 江南旗艦店</strong>：江南站 10 號出口步行 5 分鐘。從妳新林飯店搭 2 號線 15-20 分到江南，超方便。多層樓最齊全，可現場辦退稅，帶護照！</li>
+            <li><strong>大創 明洞本店</strong>（다이소 명동본점）：明洞站 6 號出口 321m，신한은행 地下 / 10:00 開門 / 全首爾最大旗艦 / ⚠️ 新林→明洞約 30-35 分（2 號線→4 號線）</li>
+            <li><strong>大創 新村本店</strong>：新村站 8 號出口 3 分鐘，規模大可辦自助退稅。⚠️ 新林→新村約 25 分（2 號線），要規劃時間</li>
+            <li>大創必買：頭髮香水 ₩3,000、VT 針狀精華、鄭瑄茉聯名系列（看 @qb__28 Reels）</li>
+            <li>退稅門檻：₩15,000 以上單筆消費</li>
+            <li>⚡ <strong>UNIQLO 感謝祭</strong> 5/30–6/5 → 6/4 你就在！熱門基本款優惠多</li>
+            <li>📅 MUSINSA 折扣 6/14–6/24 / SPAO 6/25+ / ZARA 6/25+（回來後可網購）</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-device-mobile"></i> 必備 App</div>
+          <ul class="note-list">
+            <li><strong>Naver Map</strong>：韓國版 Google Maps，步行＋地鐵路線最準</li>
+            <li><strong>Kakao T</strong>：叫計程車，比路邊攔安全有保障</li>
+            <li><strong>Papago</strong>：翻譯 App，拍菜單秒翻</li>
+            <li><strong>Naver Pay</strong>：部分店家支援，免帶現金</li>
+            <li>出發前先把這幾個裝好！</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-sparkle"></i> 韓國醫美筆記</div>
+          <ul class="note-list">
+            <li><strong>Dr. Evers Clinic 明洞</strong>：4 號線明洞站 8 號出口 50m，比台灣便宜 NT$5,000，週日有開</li>
+            <li><strong>黃金微針</strong>：底層破壞重建，收縮毛孔、減少出油，效果上癮</li>
+            <li><strong>Juvelook（喬雅露）</strong>：補土填凹坑，刺激自體膠原蛋白增生</li>
+            <li>兩者合打：效果不是 1+1=2，是直接開外掛！凹疤毛孔一起解決</li>
+            <li>每月促銷活動不同，新客有優惠，出發前查官網</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-warning"></i> ⚠️ 6/5 14:00 醫美預約速查</div>
+          <ul class="note-list">
+            <li>📍 <strong>363 강남타워 7층</strong>（江南大路 363 · 363 江南塔 7 樓）</li>
+            <li>🚇 江南站 5 號出口右手邊 · <strong>13:20 前抵達</strong></li>
+            <li>🏥 7 樓前台登記 → 大廳等候</li>
+            <li>📄 <strong>必帶護照</strong>（沒帶不能做）</li>
+            <li>⏰ <strong>遲到 10 分鐘自動取消</strong></li>
+            <li>💧 <strong>素顏前往</strong>（可塗防曬），方便判斷膚況</li>
+            <li>🤰 備孕／懷孕／哺乳期只能做 LDM</li>
+            <li>⚙️ 院內當天情況可能需要等待</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <div class="note-card-title"><i class="ph ph-notebook"></i> 其他筆記</div>
+          <ul class="note-list">
+            <li>把你想記的事情傳給我</li>
+            <li>退稅 Tax Refund 門檻：₩15,000 以上單筆</li>
+            <li>貝果 / 鹽麵包可外帶回台灣（不包餡款）</li>
+            <li><strong>待補充</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- §7 PACKING -->
+    <section class="section" id="packing">
+      <div class="section-head">
+        <div class="section-stamp-mini" style="border-color:var(--lavender);color:var(--lavender);"><i class="ph ph-suitcase-rolling"></i></div>
+        <div>
+          <div class="section-title">行李打包清單</div>
+          <div class="section-en">Packing Checklist</div>
+        </div>
+      </div>
+
+      <div class="pack-cols">
+        <div class="pack-col">
+          <div class="pack-col-title"><i class="ph ph-identification-card"></i> 證件 & 財物</div>
+          <div class="check-item"><div class="checkbox"></div>護照（有效期 6 個月以上）</div>
+          <div class="check-item"><div class="checkbox"></div><strong>⚠️ 6/5 14:00 醫美必帶護照</strong>（沒帶不能做療程）</div>
+          <div class="check-item"><div class="checkbox"></div>機票電子票（截圖備用）</div>
+          <div class="check-item"><div class="checkbox"></div>虎航手提行李尺寸確認：54×38×23cm（小港機場）</div>
+          <div class="check-item"><div class="checkbox"></div>信用卡 / 提款卡</div>
+          <div class="check-item"><div class="checkbox"></div>台幣（換韓元用）</div>
+          <div class="check-item"><div class="checkbox"></div>旅遊保險確認</div>
+        </div>
+        <div class="pack-col">
+          <div class="pack-col-title"><i class="ph ph-t-shirt"></i> 衣物 & 日用</div>
+          <div class="check-item"><div class="checkbox"></div>換洗衣物（x3）</div>
+          <div class="check-item"><div class="checkbox"></div>拍照好看的外出服</div>
+          <div class="check-item"><div class="checkbox"></div>防曬乳 SPF50+</div>
+          <div class="check-item"><div class="checkbox"></div>雨傘（6 月偶有梅雨）</div>
+          <div class="check-item"><div class="checkbox"></div>行走舒適的鞋子</div>
+        </div>
+        <div class="pack-col">
+          <div class="pack-col-title"><i class="ph ph-plug"></i> 3C & 其他</div>
+          <div class="check-item"><div class="checkbox"></div>手機充電線 + 充電頭</div>
+          <div class="check-item"><div class="checkbox"></div>行動電源</div>
+          <div class="check-item"><div class="checkbox"></div>相機（若有）</div>
+          <div class="check-item"><div class="checkbox"></div>韓國不需轉接頭（220V）</div>
+          <div class="check-item"><div class="checkbox"></div>藥品（腸胃 / 感冒備用）</div>
+          <div class="check-item"><div class="checkbox"></div>大創頭髮香水 ₩3,000 × 多瓶（聖水洞 / 明洞門市）</div>
+          <div class="check-item"><div class="checkbox"></div><strong>🧊 保冷袋 × 1（必！裝杜拜巧克力 + 藍莓奶酪回台灣）</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      <div class="footer-hand">Have the best trip, Mandy × 雅雅 🌸</div>
+      <div class="footer-toolkit">
+        <a href="itinerary.kml" download="korea-trip-yuki.kml">📥 KML</a>
+        <span class="footer-sep">·</span>
+        <button class="footer-link-btn copy-btn" data-copy="런던베이글뮤지엄 안국점&#10;artist bakery 안국&#10;꽃게나라 홍대점&#10;라프레프루트 옥인동&#10;라프레프루트 성수&#10;두바이 초콜릿 아이스크림 성수&#10;삼모스포렉스&#10;as''on 홍대&#10;김포국제공항&#10;서초구 강남대로 363&#10;서울 관악구 신림동 7길 52&#10;올리브영 강남타운점&#10;다이소 신촌점&#10;다이소 명동본점&#10;롯데백화점 명동점&#10;닥터에버스클리닉 명동&#10;남대문시장">📋 複製 17 個 NAVER 韓文搜尋詞</button>
+      </div>
+      <div class="footer-stamp">
+        <span class="footer-stamp-emoji">🇰🇷</span>
+        <span class="footer-stamp-text">SEOUL</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Sidebar active state on scroll — rootMargin 優先命中「最靠近視窗頂部 30%」的 section
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navTabs  = document.querySelectorAll('.nav-tab');
+
+  // section id → nav href mapping (summary → overview 視覺對齊)
+  const idMap = { 'overview-summary': 'overview' };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const target = idMap[entry.target.id] || entry.target.id;
+        navTabs.forEach(tab => {
+          tab.classList.toggle('active', tab.getAttribute('href') === '#' + target);
+        });
+      }
+    });
+  }, {
+    rootMargin: '-15% 0px -70% 0px',  // 只有進入視窗上方 15%–30% 區帶才觸發
+    threshold: 0
+  });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Checkbox state persistence via sessionStorage
+  document.querySelectorAll('.checkbox').forEach((cb, i) => {
+    const key = 'chk-' + i;
+    if (sessionStorage.getItem(key) === '1') cb.classList.add('checked');
+    cb.addEventListener('click', () => {
+      cb.classList.toggle('checked');
+      sessionStorage.setItem(key, cb.classList.contains('checked') ? '1' : '0');
+    });
+  });
+
+  // ═══════════════════════════════════════
+  // COPY ADDRESS TO CLIPBOARD
+  // ═══════════════════════════════════════
+  let _toastEl = null;
+  function _showToast(msg) {
+    if (!_toastEl) {
+      _toastEl = document.createElement('div');
+      _toastEl.className = 'copy-toast';
+      document.body.appendChild(_toastEl);
+    }
+    _toastEl.textContent = msg;
+    _toastEl.classList.add('show');
+    clearTimeout(_toastEl._timer);
+    _toastEl._timer = setTimeout(() => _toastEl.classList.remove('show'), 1800);
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const text = btn.dataset.copy;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        const preview = text.length > 28 ? text.slice(0, 28) + '...' : text;
+        _showToast('✓ 已複製：' + preview);
+      }).catch(() => _showToast('✗ 複製失敗，請手動長按選取'));
+    } else {
+      // fallback: legacy
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); _showToast('✓ 已複製'); }
+      catch { _showToast('✗ 複製失敗'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+</script>
+
+
+<script>
+(function() {
+  const SESSION_KEY = 'mtk-unlocked-2026';
+  const PW_HASH = 'da360c513cf899bb114f176a88d5da586b6e184c0bdadd4ea63b2576057932de';
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const gate = document.getElementById('pwgate');
+    if (!gate) return;
+
+    // 二次確認 sessionStorage（race condition 保險）
+    if (sessionStorage.getItem(SESSION_KEY) === '1') {
+      gate.remove();
+      document.documentElement.classList.remove('locked');
+      // ✨ 此 path 不會走解鎖按鈕，但仍要通知地圖
+      setTimeout(function() {
+        if (window.__koreaTripMap) window.__koreaTripMap.invalidateSize();
+      }, 100);
+      return;
+    }
+
+    const input = document.getElementById('pwgate-input');
+    const btn = document.getElementById('pwgate-btn');
+    const msg = document.getElementById('pwgate-msg');
+
+    async function sha256hex(s) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function checkPw() {
+      const v = input.value.trim();
+      if (!v) return;
+      const h = await sha256hex(v);
+      if (h === PW_HASH) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        document.documentElement.classList.remove('locked');
+        gate.style.transition = 'opacity 0.3s ease';
+        gate.style.opacity = '0';
+        setTimeout(() => gate.remove(), 300);
+        // ✨ 通知 Leaflet 地圖：container 現在有 size 了，重新計算
+        setTimeout(function() {
+          if (window.__koreaTripMap) window.__koreaTripMap.invalidateSize();
+        }, 400);
+      } else {
+        msg.textContent = '密碼錯誤';
+        input.classList.add('shake');
+        setTimeout(() => input.classList.remove('shake'), 400);
+        input.select();
+      }
+    }
+
+    btn.addEventListener('click', checkPw);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') checkPw(); });
+    input.focus();
+  });
+})();
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const mapEl = document.getElementById('leaflet-map');
+  if (!mapEl || typeof L === 'undefined') return;
+
+  const HOTEL = [37.4859, 126.9264];  // 莊藍酒店 (Trang Blue Hotel) 신림동7길, 관악구 (OSM 精確街道座標)
+  const GIMPO = [37.5590, 126.7942];
+  const SAUNA = [37.4860, 126.9305];  // 삼모스포렉스（新林站步行10分・主推・1991老牌）
+  const CLINIC = [37.4951, 127.0284];
+
+  const map = L.map('leaflet-map').setView(HOTEL, 12);
+  window.__koreaTripMap = map;  // 暴露給 password gate 解鎖時呼叫 invalidateSize
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19
+  }).addTo(map);
+
+  // 保險：init 後再呼叫 invalidateSize（解決 container 剛 render 時 size 測錯）
+  setTimeout(function() { map.invalidateSize(); }, 200);
+  // 手機橫直轉換也重算
+  window.addEventListener('resize', function() { map.invalidateSize(); });
+  window.addEventListener('orientationchange', function() {
+    setTimeout(function() { map.invalidateSize(); }, 200);
+  });
+
+  function naverUrl(q) {
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(q);
+  }
+
+  const markerGroups = {};   // { 'food': [m1, m2, ...], ... }
+  const allMarkers  = [];
+
+  function pin(lat, lon, color, label, naverQ, emoji, group, short) {
+    const html = '<div style="background:' + color +
+      ';color:#fff;border:2.5px solid #fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,0.35);">' +
+      emoji + '</div>';
+    const icon = L.divIcon({
+      className: 'custom-marker',
+      html: html,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14]
+    });
+    const m = L.marker([lat, lon], {icon: icon}).addTo(map);
+    m.bindPopup('<strong>' + label + '</strong><br><a href="' + naverUrl(naverQ) +
+      '" target="_blank" rel="noopener">📍 在 NAVER Map 打開</a>');
+    m._pinGroup = group || 'other';
+    m._emoji    = emoji;
+    m._short    = short || label;
+    if (!markerGroups[m._pinGroup]) markerGroups[m._pinGroup] = [];
+    markerGroups[m._pinGroup].push(m);
+    allMarkers.push(m);
+    return m;
+  }
+
+  // 顏色
+  const C_HOTEL = '#c14d4d';
+  const C_D1 = '#3a7ca5';
+  const C_D2 = '#d4a5b8';
+  const C_D3 = '#daa520';
+  const C_FOOD = '#6b9080';
+
+  // markers
+  pin(HOTEL[0], HOTEL[1], C_HOTEL, '莊藍酒店 Trang Blue Hotel（飯店）', '서울 관악구 신림동 7길 52', '🏨', 'itinerary', '莊藍酒店');
+  pin(GIMPO[0], GIMPO[1], C_D1,   '金浦國際機場 GMP', '김포국제공항', '✈️', 'itinerary', '金浦機場');
+  pin(SAUNA[0], SAUNA[1], C_D1,   '♨️ 삼모스포렉스 (新林・主推)', '삼모스포렉스', '♨️', 'itinerary', '삼모스포렉스');
+  pin(CLINIC[0], CLINIC[1], C_D2, '江南醫美診所 (6/5 14:00)', '서초구 강남대로 363', '💉', 'medical', '江南醫美診所');
+  pin(37.5793, 126.9859, C_FOOD, 'London Bagel Museum 安國店', '런던베이글뮤지엄 안국점', '🥯', 'food', 'London Bagel 安國');
+  pin(37.5772, 126.9836, C_FOOD, 'Artist Bakery 安國店', 'artist bakery 안국', '🍞', 'food', 'Artist Bakery');
+  pin(37.5560, 126.9252, C_FOOD, '花蟹世界 弘大店', '꽃게나라 홍대점', '🦀', 'food', '花蟹世界 弘大');
+  pin(37.5835, 126.9639, C_FOOD, 'Rafre Fruit 西村店', '라프레프루트 옥인동', '🍓', 'food', 'Rafre 西村');
+  pin(37.5435, 127.0374, C_FOOD, 'Rafre Fruit 聖水洞', '라프레프루트 성수', '🍓', 'food', 'Rafre 聖水');
+  pin(37.5454, 127.0536, C_FOOD, '杜拜巧克力冰淇淋 (聖水)', '두바이 초콜릿 아이스크림 성수', '🍫', 'food', '杜拜巧克力 聖水');
+  pin(37.5628, 126.9858, C_FOOD, '明洞街 烤起司年糕（街頭攤位・明洞길）', '명동 거리음식', '🧀', 'food', '烤起司年糕 明洞');
+
+  // 購物地點
+  const C_SHOP = '#a47dc4';  // 莫蘭迪紫
+  pin(37.5008, 127.0258, C_SHOP, 'Olive Young 江南旗艦店', '올리브영 강남타운점', '🛍️', 'shop', 'Olive Young 江南');
+  pin(37.5553, 126.9356, C_SHOP, '大創新村本店', '다이소 신촌점', '🧴', 'shop', '大創 新村');
+  pin(37.5638, 126.9850, C_SHOP, '大創明洞本店（旗艦）', '다이소 명동본점', '🧴', 'shop', '大創 明洞');
+  pin(37.5538, 126.9237, C_SHOP, 'ason 弘大 (包包)', "as''on 홍대", '👜', 'shop', 'ason 弘大');
+  pin(37.5651, 126.9822, C_SHOP, '롯데백화점 明洞本店（T-money + OY 歡迎禮領取）', '롯데백화점 명동점', '🎁', 'shop', '樂天百貨 明洞');
+  pin(37.5640, 126.9843, C_D2,   'Dr. Evers Clinic 明洞（黃金微針・8號出口50m）', '닥터에버스클리닉 명동', '💉', 'medical', 'Dr. Evers 明洞');
+  pin(37.5592, 126.9763, C_SHOP, '南大門市場（老奶奶搓澡巾）', '남대문시장', '🧖', 'shop', '南大門市場');
+
+  // 行程順序連線（虛線，標明非真實路線）
+  L.polyline([GIMPO, HOTEL, SAUNA], {color: C_D1, weight: 3, dashArray: '8,8', opacity: 0.75}).addTo(map);
+  L.polyline([HOTEL, CLINIC, HOTEL], {color: C_D2, weight: 3, dashArray: '8,8', opacity: 0.75}).addTo(map);
+  L.polyline([HOTEL, GIMPO], {color: C_D3, weight: 3, dashArray: '8,8', opacity: 0.75}).addTo(map);
+
+  // Fit bounds（全圖）
+  const FULL_BOUNDS = L.latLngBounds([GIMPO, CLINIC, [37.5835, 126.9639], [37.5454, 127.0536]]);
+  map.fitBounds(FULL_BOUNDS, {padding: [35, 35]});
+
+  // ── 地點清單（動態建立）────────────────────────────────
+  var listEl = document.getElementById('map-location-list');
+  if (listEl) {
+    var GROUP_ORDER  = ['itinerary','medical','food','shop'];
+    var GROUP_LABELS = {itinerary:'🏨 行程', medical:'💉 醫美', food:'🍽️ 美食', shop:'🛍️ 購物'};
+
+    GROUP_ORDER.forEach(function(g) {
+      if (!markerGroups[g] || !markerGroups[g].length) return;
+      var labelDiv = document.createElement('div');
+      labelDiv.className = 'map-loc-group-label';
+      labelDiv.textContent = GROUP_LABELS[g];
+      listEl.appendChild(labelDiv);
+
+      markerGroups[g].forEach(function(m) {
+        var btn = document.createElement('button');
+        btn.className = 'map-loc-btn';
+        btn.textContent = m._emoji + ' ' + m._short;
+        btn.title = m._short;
+
+        btn.addEventListener('click', function() {
+          // 清掉 chip active + 所有 list active
+          document.querySelectorAll('.map-filter-chip').forEach(function(c){ c.classList.remove('active'); });
+          document.querySelectorAll('.map-loc-btn').forEach(function(b){ b.classList.remove('active'); });
+          btn.classList.add('active');
+
+          // 只顯示這一個 marker
+          allMarkers.forEach(function(mk) {
+            if (mk === m) { if (!map.hasLayer(mk)) mk.addTo(map); }
+            else          { if (map.hasLayer(mk))  map.removeLayer(mk); }
+          });
+
+          // 縮放 + 開 popup
+          map.setView(m.getLatLng(), 15, {animate: true});
+          setTimeout(function(){ m.openPopup(); }, 300);
+        });
+
+        listEl.appendChild(btn);
+      });
+    });
+  }
+
+  // ── 篩選 Chip ────────────────────────────────────────────
+  document.querySelectorAll('.map-filter-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      var g = this.dataset.group;
+
+      // 更新 chip active，清掉地點 active
+      document.querySelectorAll('.map-filter-chip').forEach(function(c){ c.classList.remove('active'); });
+      document.querySelectorAll('.map-loc-btn').forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+
+      // 顯示 / 隱藏 marker
+      allMarkers.forEach(function(m) {
+        if (g === 'all' || m._pinGroup === g) { if (!map.hasLayer(m)) m.addTo(map); }
+        else                                  { if (map.hasLayer(m))  map.removeLayer(m); }
+      });
+
+      // 自動縮放到可見 marker 範圍
+      if (g !== 'all' && markerGroups[g] && markerGroups[g].length > 0) {
+        var pts = markerGroups[g].map(function(m){ return m.getLatLng(); });
+        map.fitBounds(L.latLngBounds(pts), {padding: [55, 55], maxZoom: 15});
+      } else {
+        map.fitBounds(FULL_BOUNDS, {padding: [35, 35]});
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
